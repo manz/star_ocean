@@ -1309,7 +1309,7 @@ def _entered(steps: list[dict[str, Any]], exits: list[dict[str, Any]]) -> list[d
 
 def export() -> dict[str, object]:
     """The graph as plain data: map scenes, exits, story steps and the actions that set story flags, each with the
-    counter values it needs (`counter`, null for any), the flags (`flags`, {"n": on}) and its guards as text. Exit boxes are 16 px cells (inclusive), arrivals 8 px units."""
+    counter values it needs (`counter`, null for any; shops: the shop number, notes/game/items.md), the flags (`flags`, {"n": on}) and its guards as text. Exit boxes are 16 px cells (inclusive), arrivals 8 px units."""
     gs = graphs()
     exits = [
         {
@@ -1382,6 +1382,21 @@ def export() -> dict[str, object]:
         for a in g.actions()
         if a.name == "item_add" and isinstance(a.args[0], int) and a.trigger.kind != "use" and _possible(a.guards)
     ]
+    shops = [
+        {
+            "scene": a.scene,
+            "maps": sorted(a.maps),
+            "shop": a.args[0],
+            "trigger": _trigger_data(a.trigger),
+            "counter": _counter(a.guards),
+            "flags": _flags(a.guards),
+            "guards": sorted(map(str, a.guards)),
+        }
+        for g in gs
+        if g.scene != DEBUG_SCENE
+        for a in g.actions()
+        if a.name == "open_shop" and isinstance(a.args[0], int) and _possible(a.guards)
+    ]
     gates = [
         {"scene": g.scene, "maps": sorted(a.maps), "actor": a.trigger.actor, "counter": _counter(a.guards)}
         for g in gs
@@ -1396,6 +1411,7 @@ def export() -> dict[str, object]:
         "steps": sorted(steps, key=order),
         "flags": sorted(flags, key=order),
         "items": sorted(items, key=order),
+        "shops": sorted(shops, key=order),
         "gates": sorted(gates, key=order),
         "walls": sorted((w for g in gs for w in walls(g)), key=order),
     }
