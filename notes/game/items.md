@@ -30,6 +30,30 @@ weapon, armour, shield, helmet, boots, accessory, accessory, the Équiper menu's
 
 ## Savoirs
 
-Levels: `$7E:84E1 + r * 0x40 + savoir`, a byte each, r the record (the menu's `$0667` slot xor 4). The Savoirs
-list goes through `C6:EAE9` (per character via `$0669`, then per page / line, `CA:D382`). A character sees no
-savoir until the party holds a skill set (shop 19: Ichinokura, Senchû, Yaegaki Mu).
+Levels: `$7E:84E1 + r * 0x40 + savoir`, a byte each (low nibble, op 66/67), r the record (the menu's `$0667` slot
+xor 4: the fighters come after the reserve). Names: labels8 `0xF80C + savoir`; help: menu16 `0xFBF4 + savoir`.
+
+The Savoirs screen lists them at `$7E:070A` (an id a byte, bit 7 hidden, bit 6 shown only with a level, 0xFF the
+end), built from `C6:EAE9` per character (`$0669`, `CA:D382`); two a row, `$06B5` the cursor's place (up / down 2).
+A raises the savoir a level for its SP (`+0xD8`); the cost grows each level (Biologie 12, 22, 32). B goes back to
+the main menu.
+
+Sets: a guild master's choice (scene 22 on map 104, 24 on 98, 32 on 105, 54, 57, 69...) takes `sys.l[0]` Fol and
+sets a story flag; the savoirs show once their set's flag is on (each char's own style, 0x27-0x2F, always):
+
+| flag | Fol | savoirs |
+|---|---|---|
+| 61 | 300 | Botanique, Minéralogie, Cordon bleu |
+| 62 | 600 | Biologie (PV + 10 x NV²), Outils, Solfège |
+| 63 | 1200 | Psychologie (PM + NV²), Piété, Folklore |
+| 64 | 100 | Esthétisme, Expert, Stoïcisme (Constitution) |
+| 65 | 200 | Sens de l'humour, Sens du danger, Persévérance (Cran) |
+| 66 | 300 | Efficacité, Ondes radio, Obstination (lower SP costs) |
+| 67 | 600 | Couteau (Force), Siffler, Dessin, Marathon (Endurance) |
+| 68 | 1200 | Doigté (Agilité), Écriture (Agilité), Domptage |
+| 69 | 5000 | Interprétation, Haut fourneau, Technoscience |
+| 70 | 1000 | Onde de choc, Impact aérien, Volte face |
+| 71 | 2000 | Riposte, Feinte, Concentrer |
+| 72 | 20000 | Combos |
+
+Shops sell sake under the same names (Ichinokura, Senchû, Yaegaki Mu: items 0x107-0x109), not sets.
