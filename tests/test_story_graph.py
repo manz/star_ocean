@@ -379,3 +379,12 @@ def test_a_zone_placed_after_the_counter_moves_on_is_guarded_by_its_new_value() 
     assert isinstance(exits, list)
     zones = [e for e in exits if e["maps"] == [1] and e["to"] == 11 and e["box"] == [18, 23, 24, 31]]
     assert any("var.w[0x10] == 5" in e["guards"] for e in zones)
+
+
+def test_a_shopkeeper_opens_his_shop() -> None:
+    """Map 65's keeper (actor 23, scene 21) opens shop 3 when talked to, whatever the story."""
+    shops = export()["shops"]
+    assert isinstance(shops, list)
+    assert [(s["shop"], s["counter"]) for s in shops if s["maps"] == [65] and s["trigger"]["actor"] == 23] == [
+        (3, None)
+    ]

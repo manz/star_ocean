@@ -10,6 +10,7 @@ One folder per component, small files. Labels for every address live in `so.kint
 - `vram/`: per-screen VRAM layout, 8x8 VWF budget
 - `fonts/`: game fonts, katsuji assets
 - `text/`: dialog script, string databases, character tables
+- `game/`: items, shops, equipment, savoirs (what a bot buys and wears)
 - `images/`: graphics with Japanese text (narration, menu sprites, fight popups), the ending staff roll
 
 Patch: `uv run python -m tools.patch` (a816 → `build/star_ocean.ips` + soft-patched `build/star_ocean.sfc`).
